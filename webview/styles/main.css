@@ -1,0 +1,131 @@
+html, body, #app-root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--vscode-font-family);
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+}
+
+.s3wm-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.s3wm-loading {
+  padding: 16px;
+  color: var(--vscode-descriptionForeground);
+}
+
+.s3wm-toolbar {
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  flex: 0 0 auto;
+}
+
+.s3wm-toolbar-button {
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 2px;
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.s3wm-toolbar-button:hover {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+
+.s3wm-toolbar-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.s3wm-toolbar-button-primary {
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+}
+
+.s3wm-toolbar-button-primary:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+
+.s3wm-toolbar-busy {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.s3wm-panels {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.s3wm-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  border-right: 1px solid var(--vscode-panel-border);
+}
+
+.s3wm-pane:last-child {
+  border-right: none;
+}
+
+.s3wm-pane-header {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--vscode-descriptionForeground);
+  background: var(--vscode-editorGroupHeader-tabsBackground, var(--vscode-editor-background));
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+
+.s3wm-pane-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.s3wm-statusbar {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--vscode-descriptionForeground);
+  border-top: 1px solid var(--vscode-panel-border);
+}
+
+.s3wm-ours-changed {
+  background-color: var(--vscode-diffEditor-insertedTextBackground);
+}
+
+.s3wm-theirs-changed {
+  background-color: var(--vscode-diffEditor-insertedTextBackground);
+}
+
+.s3wm-conflict {
+  background-color: var(--vscode-inputValidation-warningBackground);
+}
+
+.s3wm-result-unresolved {
+  background-color: var(--vscode-inputValidation-errorBackground);
+}
+
+.s3wm-result-resolved-ours,
+.s3wm-result-resolved-theirs,
+.s3wm-result-resolved-both {
+  background-color: var(--vscode-diffEditor-insertedTextBackground);
+}
+
+.s3wm-result-resolved-manual {
+  background-color: var(--vscode-editorInfo-background, rgba(64, 128, 255, 0.15));
+}

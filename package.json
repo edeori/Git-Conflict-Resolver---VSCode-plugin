@@ -1,0 +1,182 @@
+{
+  "name": "smart-three-way-merge",
+  "displayName": "Smart Three-Way Merge",
+  "description": "SmartGit-style three-way (Ours | Result | Theirs) merge editor for resolving Git text conflicts.",
+  "version": "0.1.0",
+  "publisher": "your-publisher-id",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-account/smart-three-way-merge-vscode.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "keywords": [
+    "git",
+    "merge",
+    "conflict",
+    "diff",
+    "three-way"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "smartThreeWayMerge.open",
+        "title": "Open in Smart Three-Way Merge",
+        "category": "Smart Three-Way Merge",
+        "icon": "$(git-merge)"
+      },
+      {
+        "command": "smartThreeWayMerge.apply",
+        "title": "Apply",
+        "category": "Smart Three-Way Merge"
+      },
+      {
+        "command": "smartThreeWayMerge.markResolved",
+        "title": "Mark as Resolved",
+        "category": "Smart Three-Way Merge"
+      },
+      {
+        "command": "smartThreeWayMerge.reload",
+        "title": "Reload",
+        "category": "Smart Three-Way Merge"
+      },
+      {
+        "command": "smartThreeWayMerge.nextConflict",
+        "title": "Next Conflict",
+        "category": "Smart Three-Way Merge"
+      },
+      {
+        "command": "smartThreeWayMerge.previousConflict",
+        "title": "Previous Conflict",
+        "category": "Smart Three-Way Merge"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "smartThreeWayMerge.mergeEditor",
+        "displayName": "Smart Three-Way Merge",
+        "selector": [
+          {
+            "filenamePattern": "*"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "menus": {
+      "scm/resourceState/context": [
+        {
+          "command": "smartThreeWayMerge.open",
+          "when": "scmProvider == git && scmResourceGroup == merge",
+          "group": "inline@1"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "smartThreeWayMerge.open",
+          "when": "smartThreeWayMerge.activeFileIsSupportedConflict",
+          "group": "navigation@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "smartThreeWayMerge.open",
+          "when": "smartThreeWayMerge.activeFileIsSupportedConflict"
+        },
+        {
+          "command": "smartThreeWayMerge.apply",
+          "when": "smartThreeWayMerge.sessionActive"
+        },
+        {
+          "command": "smartThreeWayMerge.markResolved",
+          "when": "smartThreeWayMerge.sessionActive"
+        },
+        {
+          "command": "smartThreeWayMerge.reload",
+          "when": "smartThreeWayMerge.sessionActive"
+        },
+        {
+          "command": "smartThreeWayMerge.nextConflict",
+          "when": "smartThreeWayMerge.sessionActive"
+        },
+        {
+          "command": "smartThreeWayMerge.previousConflict",
+          "when": "smartThreeWayMerge.sessionActive"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Smart Three-Way Merge",
+      "properties": {
+        "smartThreeWayMerge.openConflictsAutomatically": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically reopen supported conflicted files in the Smart Three-Way Merge editor."
+        },
+        "smartThreeWayMerge.closeAfterResolve": {
+          "type": "boolean",
+          "default": false,
+          "description": "Close the merge editor automatically after a successful Mark as Resolved."
+        },
+        "smartThreeWayMerge.syncScrolling": {
+          "type": "boolean",
+          "default": true,
+          "description": "Synchronize scrolling between the Ours, Result and Theirs panels."
+        },
+        "smartThreeWayMerge.confirmOverwriteExternalChanges": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ask for confirmation before overwriting a working tree file that changed outside the merge session."
+        },
+        "smartThreeWayMerge.largeFileWarningBytes": {
+          "type": "number",
+          "default": 5242880,
+          "description": "Show a performance warning when a conflicted file is at or above this size in bytes."
+        },
+        "smartThreeWayMerge.showBasePanel": {
+          "type": "boolean",
+          "default": false,
+          "description": "Reserved for a future optional Base panel."
+        }
+      }
+    }
+  },
+  "activationEvents": [
+    "onCommand:smartThreeWayMerge.open"
+  ],
+  "scripts": {
+    "build": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "vscode:prepublish": "npm run build",
+    "typecheck": "tsc --noEmit -p ./",
+    "test:unit": "vitest run test/unit test/integration",
+    "test:vscode": "node ./test/vscode/runTests.js",
+    "package": "vsce package --out release/"
+  },
+  "devDependencies": {
+    "@types/diff": "^5.2.1",
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/test-electron": "^2.4.0",
+    "@vscode/vsce": "^3.0.0",
+    "diff": "^5.2.0",
+    "esbuild": "^0.28.1",
+    "mocha": "^8.1.3",
+    "monaco-editor": "^0.50.0",
+    "typescript": "^5.5.4",
+    "vitest": "^4.1.10"
+  },
+  "allowScripts": {
+    "@vscode/vsce-sign@2.0.9": true,
+    "esbuild@0.23.1": true,
+    "esbuild@0.21.5": true,
+    "keytar@7.9.0": true
+  }
+}
