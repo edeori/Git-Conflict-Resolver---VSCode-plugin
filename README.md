@@ -1,0 +1,1 @@
+# Git-Conflict-Resolver---VSCode-plugin
