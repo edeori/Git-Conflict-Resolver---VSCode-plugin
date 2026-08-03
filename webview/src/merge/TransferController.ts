@@ -1,9 +1,10 @@
 import * as monaco from "monaco-editor";
 import { MergeStore } from "../state/mergeStore";
 import { TakeTransferKind } from "../../../src/merge/MergeOperation";
+import { MergeRegionResolution } from "../../../src/merge/MergeRegion";
 import { resultDecorationClassName } from "./Decorations";
 
-function refreshResultDecorationStyle(store: MergeStore): void {
+export function refreshResultDecorationStyle(store: MergeStore): void {
   const decorations: monaco.editor.IModelDeltaDecoration[] = store.conflictOrder.map((regionId) => {
     const region = store.regions.get(regionId)!;
     const range = store.resultDecorations.getRanges()[store.conflictOrder.indexOf(regionId)];
@@ -16,16 +17,36 @@ function refreshResultDecorationStyle(store: MergeStore): void {
   store.resultDecorations.set(decorations);
 }
 
-/** Applies Take Ours / Take Theirs / Take Both to the currently focused conflict region. */
-export function applyTakeTransfer(store: MergeStore, kind: TakeTransferKind): void {
-  const regionId = store.currentConflictRegionId();
-  if (!regionId) {
-    return;
-  }
-  const region = store.regions.get(regionId);
+/** Replaces a conflict region's current Result content and updates its resolution + decoration styling. */
+function replaceRegionContent(
+  store: MergeStore,
+  regionId: string,
+  newLines: string[],
+  resolution: MergeRegionResolution
+): void {
   const idx = store.conflictOrder.indexOf(regionId);
   const currentRange = store.resultDecorations.getRanges()[idx];
-  if (!region || !currentRange) {
+  if (!currentRange) {
+    return;
+  }
+
+  const model = store.resultEditor.getModel()!;
+  const editRange = new monaco.Range(
+    currentRange.startLineNumber,
+    1,
+    currentRange.endLineNumber,
+    model.getLineMaxColumn(currentRange.endLineNumber)
+  );
+
+  store.resultEditor.executeEdits("smart3wm-transfer", [{ range: editRange, text: newLines.join("\n") }]);
+  store.setResolution(regionId, resolution);
+  refreshResultDecorationStyle(store);
+}
+
+/** Applies Take Ours / Take Theirs to a specific conflict region (not necessarily the navigator's current one). */
+export function applyTakeTransfer(store: MergeStore, regionId: string, kind: TakeTransferKind): void {
+  const region = store.regions.get(regionId);
+  if (!region) {
     return;
   }
 
@@ -40,17 +61,16 @@ export function applyTakeTransfer(store: MergeStore, kind: TakeTransferKind): vo
     kind === "take-ours" ? oursLines : kind === "take-theirs" ? theirsLines : [...oursLines, ...theirsLines];
   const resolution = kind === "take-ours" ? "ours" : kind === "take-theirs" ? "theirs" : "both";
 
-  const model = store.resultEditor.getModel()!;
-  const editRange = new monaco.Range(
-    currentRange.startLineNumber,
-    1,
-    currentRange.endLineNumber,
-    model.getLineMaxColumn(currentRange.endLineNumber)
-  );
+  replaceRegionContent(store, regionId, newLines, resolution);
+}
 
-  store.resultEditor.executeEdits("smart3wm-transfer", [{ range: editRange, text: newLines.join("\n") }]);
-  store.setResolution(regionId, resolution);
-  refreshResultDecorationStyle(store);
+/** Discards whatever choice was made for a conflict region and restores Git's original raw marker block. */
+export function discardTransfer(store: MergeStore, regionId: string): void {
+  const originalLines = store.originalRegionLines.get(regionId);
+  if (!originalLines) {
+    return;
+  }
+  replaceRegionContent(store, regionId, [...originalLines], "unresolved");
 }
 
 /** Copies whatever is currently selected in the Ours or Theirs panel, rounded to whole lines, at the Result cursor. */

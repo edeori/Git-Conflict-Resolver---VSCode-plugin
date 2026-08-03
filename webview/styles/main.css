@@ -129,3 +129,58 @@ html, body, #app-root {
 .s3wm-result-resolved-manual {
   background-color: var(--vscode-editorInfo-background, rgba(64, 128, 255, 0.15));
 }
+
+.s3wm-divider-layer {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.s3wm-divider-button {
+  position: absolute;
+  left: 0;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  line-height: 18px;
+  text-align: center;
+  font-size: 12px;
+  border-radius: 50%;
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+  border: 1px solid var(--vscode-panel-border);
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.s3wm-divider-button:hover {
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+}
+
+.s3wm-divider-button-active {
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  border-color: var(--vscode-focusBorder);
+}
+
+.s3wm-divider-button-reset {
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  line-height: 14px;
+  opacity: 0.7;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-descriptionForeground);
+}
+
+.s3wm-divider-button-reset:hover {
+  opacity: 1;
+  background: var(--vscode-inputValidation-warningBackground);
+  color: var(--vscode-foreground);
+}

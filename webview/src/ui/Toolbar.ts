@@ -3,7 +3,6 @@ export interface ToolbarCallbacks {
   onNext(): void;
   onTakeOurs(): void;
   onTakeTheirs(): void;
-  onTakeBoth(): void;
   onApply(): void;
   onMarkResolved(): void;
 }
@@ -32,12 +31,11 @@ export function createToolbar(callbacks: ToolbarCallbacks): ToolbarHandle {
   const next = button("Next ▶", "Next Conflict", callbacks.onNext);
   const takeOurs = button("Take Ours", "Take Ours for the current conflict", callbacks.onTakeOurs);
   const takeTheirs = button("Take Theirs", "Take Theirs for the current conflict", callbacks.onTakeTheirs);
-  const takeBoth = button("Take Both", "Take Ours then Theirs for the current conflict", callbacks.onTakeBoth);
   const apply = button("Apply", "Write the Result to the working tree", callbacks.onApply);
   const markResolved = button("Mark as Resolved", "Apply if needed, then git add", callbacks.onMarkResolved);
   markResolved.classList.add("s3wm-toolbar-button-primary");
 
-  el.append(previous, next, takeOurs, takeTheirs, takeBoth, apply, markResolved);
+  el.append(previous, next, takeOurs, takeTheirs, apply, markResolved);
 
   return {
     element: el,

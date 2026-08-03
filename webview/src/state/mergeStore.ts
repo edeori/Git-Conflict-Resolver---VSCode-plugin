@@ -18,6 +18,8 @@ export class MergeStore {
   readonly dto: MergeSessionDto;
   readonly regions: Map<string, MergeRegionDto & { resolution: MergeRegionResolution }>;
   readonly conflictOrder: string[];
+  /** The raw `<<<<<<<`/`=======`/`>>>>>>>` marker block Git originally wrote for each conflict region, for Discard. */
+  readonly originalRegionLines: Map<string, string[]>;
 
   oursEditor!: monaco.editor.IStandaloneCodeEditor;
   theirsEditor!: monaco.editor.IStandaloneCodeEditor;
@@ -31,6 +33,11 @@ export class MergeStore {
     this.dto = dto;
     this.regions = new Map(dto.regions.map((r) => [r.id, { ...r }]));
     this.conflictOrder = dto.regions.filter((r) => r.type === "conflict").map((r) => r.id);
+    this.originalRegionLines = new Map(
+      dto.resultSegments
+        .filter((s): s is typeof s & { kind: "region"; regionId: string } => s.kind === "region" && s.regionId !== undefined)
+        .map((s) => [s.regionId, s.lines])
+    );
   }
 
   get unresolvedCount(): number {

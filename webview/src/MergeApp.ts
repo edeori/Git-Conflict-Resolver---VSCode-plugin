@@ -4,9 +4,10 @@ import { createReadOnlyEditor, createResultEditor } from "./editors/createEditor
 import { MergeStore } from "./state/mergeStore";
 import { ExtensionToWebviewMessage, MergeSessionDto, WebviewToExtensionMessage } from "./state/messageProtocol";
 import { buildOursDecorations, buildTheirsDecorations, resultDecorationClassName } from "./merge/Decorations";
-import { applyTakeTransfer } from "./merge/TransferController";
+import { applyTakeTransfer, discardTransfer } from "./merge/TransferController";
 import { goToNextConflict, goToPreviousConflict, conflictStatusText } from "./merge/ConflictNavigator";
 import { recomputeAlignment, AlignmentRow } from "./merge/EditorAlignment";
+import { createInlineConflictActions, refreshInlineConflictActions } from "./merge/InlineConflictActions";
 import { registerConflictActions } from "./ui/ConflictActions";
 import { createToolbar } from "./ui/Toolbar";
 import { createStatusBar } from "./ui/StatusBar";
@@ -81,16 +82,18 @@ function initSession(layout: HTMLElement, dto: MergeSessionDto): void {
       goToNextConflictSafe(() => goToNextConflict(store));
     },
     onTakeOurs: () => {
-      applyTakeTransfer(store, "take-ours");
-      afterResultChanged();
+      const regionId = store.currentConflictRegionId();
+      if (regionId) {
+        applyTakeTransfer(store, regionId, "take-ours");
+        afterResultChanged();
+      }
     },
     onTakeTheirs: () => {
-      applyTakeTransfer(store, "take-theirs");
-      afterResultChanged();
-    },
-    onTakeBoth: () => {
-      applyTakeTransfer(store, "take-both");
-      afterResultChanged();
+      const regionId = store.currentConflictRegionId();
+      if (regionId) {
+        applyTakeTransfer(store, regionId, "take-theirs");
+        afterResultChanged();
+      }
     },
     onApply: () => post({ type: "command/apply" }),
     onMarkResolved: () => post({ type: "command/mark-resolved" })
@@ -133,6 +136,24 @@ function initSession(layout: HTMLElement, dto: MergeSessionDto): void {
     });
   store.resultDecorations = store.resultEditor.createDecorationsCollection(initialConflictDecorations);
 
+  const dividerElements = {
+    panelsContainer: panels,
+    oursPaneRoot: oursPane.root,
+    resultPaneBody: resultPane.body,
+    theirsPaneRoot: theirsPane.root
+  };
+
+  createInlineConflictActions(store, dividerElements, {
+    onTake: (regionId, kind) => {
+      applyTakeTransfer(store, regionId, kind);
+      afterResultChanged();
+    },
+    onDiscard: (regionId) => {
+      discardTransfer(store, regionId);
+      afterResultChanged();
+    }
+  });
+
   registerConflictActions(store);
 
   function refreshStatus(): void {
@@ -149,6 +170,7 @@ function initSession(layout: HTMLElement, dto: MergeSessionDto): void {
   let changeDebounce: ReturnType<typeof setTimeout> | undefined;
   function afterResultChanged(): void {
     recomputeAlignment(store, staticAlignmentRows);
+    refreshInlineConflictActions(store, dividerElements);
     refreshStatus();
     scheduleResultChangedMessage();
   }
@@ -208,6 +230,7 @@ function initSession(layout: HTMLElement, dto: MergeSessionDto): void {
   });
 
   recomputeAlignment(store, staticAlignmentRows);
+  refreshInlineConflictActions(store, dividerElements);
   toolbar.setApplyEnabled(false);
   refreshStatus();
 }

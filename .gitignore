@@ -4,4 +4,5 @@ out/
 release/
 *.vsix
 .vscode-test/
+.claude/
 .DS_Store
